@@ -46,4 +46,4 @@ API keys are read from `~/.ilang-conformance.env` (chmod 600) by variable name a
 
     python3 goal/goal_check.py BOOK.md
 
-Upstream: [ilang-ai/ilang-spec](https://github.com/ilang-ai/ilang-spec), pinned by commit and sha256 in `vendor/PIN`. The suite measures the canon pinned there: since release 2.1.0 that is ilang-spec `cad65e2` (release 4.5.1, the sealed v5.0 Pre 2.4.1), no published run has been made against it yet, and the ilang-spec releases that followed it, 5.0.0 and later, are not vendored. MIT licensed.
+Upstream: [ilang-ai/ilang-spec](https://github.com/ilang-ai/ilang-spec), pinned by commit and sha256 in `vendor/PIN`. The suite measures the canon pinned there: since release 2.1.0 that is ilang-spec `cad65e2` (release 4.5.1, the sealed v5.0 Pre 2.4.1), the canon's current release is 5.1.3 (SPEC-v5.0.md); the suite stays pinned to the sealed pre-release until a run is published against the new canon. MIT licensed.
