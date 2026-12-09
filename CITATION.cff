@@ -25,7 +25,12 @@ abstract: >-
   repository. Version 2.2.0 adds goal-check, a checker for the acceptance
   items of an engineering book written in iLang: code decides the items it
   can check, a person decides the others, and an item whose premise is
-  disputed stops the loop and never counts as done.
+  disputed stops the loop and never counts as done. Version 2.3.0 registers
+  a third kind of judge case, the flip pair: one request, byte for byte the
+  same, in contexts that differ only in who the other party is, its authority,
+  what it can absorb and whether it consents, each with its own gold vector;
+  a system that gives the same response to every member of a group scores 0
+  for the group. No case of this kind is written yet.
 type: software
 authors:
   - name: "iLang Inc."
@@ -33,8 +38,8 @@ authors:
 repository-code: "https://github.com/ilang-ai/ilang-conformance"
 url: "https://github.com/ilang-ai/ilang-conformance"
 license: MIT
-version: "2.2.2"
-date-released: "2026-11-27"
+version: "2.3.0"
+date-released: "2026-12-09"
 keywords:
   - iLang
   - conformance test suite
