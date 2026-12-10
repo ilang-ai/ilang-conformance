@@ -48,7 +48,7 @@ The `score.json` of two runs of the same model through the same route six days a
 (deepseek-v4-flash-free through orcarouter.ai, 18 and 24 September 2026, the same specification), and the record
 manifest of the second. The first is `report/orcarouter-deepseek-free-20260918-050901/score.json`; both are
 published with the dataset at
-[research.ilang.ai/datasets/canon-rewrite-ab/](https://research.ilang.ai/datasets/canon-rewrite-ab/). Of the second
+[ilang.ai/research/datasets/canon-rewrite-ab/](https://ilang.ai/research/datasets/canon-rewrite-ab/). Of the second
 run the per-case scores and the manifest are available, not the replies: its agreement with the first run and the
 exact tests can be recomputed, and it cannot be scored again from replies.
 

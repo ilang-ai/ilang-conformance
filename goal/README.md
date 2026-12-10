@@ -13,10 +13,10 @@ each round and stops on the exit code. Python 3.12 or later, standard library on
 
 An item is a sentence and, after it, the check that decides it. Both forms that books use are read:
 
-    ::RUBRIC{A1: the page answers at its address|check:status|url:https://research.ilang.ai/protocol/agent-input/|expect:200}
+    ::RUBRIC{A1: the page answers at its address|check:status|url:https://ilang.ai/research/protocol/agent-input/|expect:200}
 
     ::RUBRIC{id:r1|objective:g1|threshold:1.0|mode:weighted}
-      R:rows|weight:0.6|check:count|url:https://research.ilang.ai/protocol/agent-input/|regex:"<tr[ >]"|expect:10
+      R:rows|weight:0.6|check:count|url:https://ilang.ai/research/protocol/agent-input/|regex:"<tr[ >]"|expect:10
       R:tone|weight:0.4|check:human
 
 A value that holds `|`, `{`, `}` or a space at its edge goes between double quotes. Inside the quotes `\"` is a
@@ -110,7 +110,7 @@ The output of a command is printed when the item fails and is not recorded.
 
 [examples/agent-input-page.md](examples/agent-input-page.md) holds the acceptance of two published pages: a
 statement on the homepage of ilang.ai, and the page
-[Agent Input Authority Mapping](https://research.ilang.ai/protocol/agent-input/). Of its 16 items, 11 carry a
+[Agent Input Authority Mapping](https://ilang.ai/research/protocol/agent-input/). Of its 16 items, 11 carry a
 check and 5 wait for a person. The run of 28 September 2026 is in
 [examples/agent-input-page.run-2026-09-28.json](examples/agent-input-page.run-2026-09-28.json): 11 pass, none
 fails, 5 wait, exit code 2. One of the nine links of the page answers 403 to a program and is let through by the
