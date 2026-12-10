@@ -306,6 +306,12 @@ def screen_one(name):
         if "http 429" in low and rate_waits:
             time.sleep(rate_waits.pop(0))
             continue
+        if "http 402" in low or re.search(r"http 5\d\d", low):
+            # billing or a busy provider: the request was not read, so its parameters are not the problem;
+            # the entry keeps its parameters and `screen --redo` tries it again (2026-12-10: five entries were
+            # screened to temperature omitted and seed off by 402 and 503 replies before this branch existed)
+            return {"vendor": name, "result": "skip", "attempts": attempt, "params": json.dumps(params),
+                    "run_dir": rel, "reason": "not a parameter problem: " + err[:200]}
         new, step = next_params(params, err, lowered)
         if new is None:
             return {"vendor": name, "result": "skip", "attempts": attempt, "params": json.dumps(params),

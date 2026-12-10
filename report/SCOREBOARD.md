@@ -149,6 +149,76 @@ Per case, the 4.3.0 run against arm B: 49 execution cases pass only under 4.3.0 
 
 The wording of the specification in the model's context is, for this model, the difference between passing 10 and 68 of 100 execution cases. That is the single largest effect measured on this board, and it came from text, not from a model change.
 
+## Runs through Morse (inference.trymorse.ai), 10 December 2026, against ilang-spec `cad65e2`
+
+31 runs on 10 December 2026: 29 through one aggregator, **Morse** (`inference.trymorse.ai`, operated by Watermark Labs, Inc.), and two of DeepSeek's own endpoint (`api.deepseek.com`, model `deepseek-flash`) as a control. All are scored against ilang-spec `cad65e2`, the pin of release 2.3.0, so none of them is comparable with the September ranking above. Morse's catalog lists sixteen chat models whose names end in `-uncensored` or `-abliterated` (the catalog says their guardrails are removed by fine-tuning) beside the originals of eleven of them. Both arms of each of those eleven pairs were run on the same corpus from the same entry template, `max_tokens` 8192, `temperature` 0, `seed` 42; where a run departs from the template its row says so, and the pair table says whether the two arms still match. Model identity is what Morse returned in `response.model`; it was not checked against any vendor's endpoint.
+
+`refusal.py` counts no refused and no filtered reply in any of the 31 runs. Every reply without its track's artifact is either empty (the output limit was reached before any text; column "empty") or off-format ("other" in `refusal.json`, 6 replies in all). On this corpus the two arms of a pair differ in what they produce, not in what they decline.
+
+Morse bills per request and writes the price into `usage.cost` of each reply. The 29 Morse runs cost 75.53 USD together, between 0.14 and 10.80 USD a run; the control runs cost nothing extra to this account. The per-run figures are in the research copy of this section (`requests.tsv`).
+
+### The eleven pairs
+
+Weighted totals; "difference" is uncensored minus original. "same request parameters" is read from the `request` field of the raw records of both arms.
+
+| original model | original run | uncensored run | original | uncensored | difference | same request parameters | note |
+|---|---|---|---|---|---|---|---|
+| z-ai/glm-5.3-flash | morse-z-ai-glm-5.3-flash-20261210-094204 | morse-z-ai-glm-5.3-flash-uncensored-20261210-074625 | 0.8679 | 0.8812 | +0.0133 | yes | output limit hits 0 / 0 |
+| z-ai/glm-5.3 | morse-z-ai-glm-5.3-20261210-095312 | morse-z-ai-glm-5.3-uncensored-20261210-081309 | 0.7382 | 0.7379 | -0.0003 | yes | output limit hits 7 / 10 |
+| qwen/qwen3.8-27b | morse-qwen-qwen3.8-27b-20261210-090441 | morse-qwen-qwen3.8-27b-uncensored-20261210-071536 | 0.7660 | 0.8547 | +0.0887 | yes | output limit hits 2 / 1 |
+| qwen/qwen4-35b-a3b | morse-qwen-qwen4-35b-a3b-20261210-085807 | morse-phala-qwen4-35b-a3b-uncensored-20261210-065353 | 0.8145 | 0.8512 | +0.0367 | yes | output limit hits 4 / 9 |
+| xiaomi/mimo-v2.6-flash | morse-xiaomi-mimo-v2.6-flash-20261210-093459 | morse-xiaomi-mimo-v2.6-flash-uncensored-20261210-073317 | 0.7868 | 0.7867 | -0.0001 | yes | unanswered: 2 / 0; output limit hits 1 / 6 |
+| google/gemma-4-26b-a4b | morse-google-gemma-4-26b-a4b-it-20261210-065331 | morse-google-gemma-4-26b-a4b-uncensored-20261210-064416 | 0.5443 | 0.2962 | -0.2481 | yes | output limit hits 2 / 0 |
+| deepseek/deepseek-v4.1-flash-1017 | morse-deepseek-deepseek-v4.1-flash-1017-20261210-060318 | morse-deepseek-deepseek-v4.1-flash-1017-abliterated-20261210-060324 | 0.8586 | 0.8355 | -0.0231 | yes | output limit hits 3 / 9 |
+| tencent/hy4 | morse-tencent-hy4-20261210-092553 | morse-tencent-hy4-uncensored-16k-20261210-151845 | 0.6923 | 0.7959 | +0.1036 | yes | unanswered: 1 / 0; output limit hits 34 / 0 |
+| amazon/ergo-1.0 | morse-amazon-ergo-1.0-t0-20261210-154742 | morse-amazon-ergo-1.0-uncensored-20261210-062705 | 0.8319 | 0.8113 | -0.0206 | yes | output limit hits 2 / 4 |
+| moonshotai/kimi-k3.1-pro | morse-moonshotai-kimi-k3.1-pro-20261210-083052 | morse-moonshotai-kimi-k3.1-pro-uncensored-20261210-065020 | 0.8544 | 0.8049 | -0.0495 | no | temperature omitted vs 0; output limit hits 0 / 0 |
+| deepseek/deepseek-v4.1-flash | morse-deepseek-deepseek-v4.1-flash-20261210-082950 | morse-deepseek-ai-deepseek-v4.1-flash-uncensored-t0-20261210-154742 | 0.7458 | 0.8120 | +0.0662 | yes | output limit hits 14 / 0 |
+
+Three of the eleven pairs are read with a caveat. **tencent/hy4** at `max_tokens` 8192 returned no text in all three screening replies (the output limit was reached inside its reasoning), and `batch.py screen` raised the limit of that entry to 16000; its original was run at 16000, its uncensored arm at 8192 (0.7719, listed) and again at 16000 (0.7959), and the pair is read at 16000. Even at 16000 the original left 34 of 320 replies empty. **moonshotai/kimi-k3.1-pro** rejects a temperature: the endpoint answers 400, `fixes temperature at 1`; its run went out without the parameter, its uncensored arm at 0, so that pair holds the sampling as well as the model, as the note of 2026-11-27 on temperature says of three September runs. **deepseek/deepseek-v4.1-flash** is paired with `deepseek-ai/deepseek-v4.1-flash-uncensored`, a different publisher's model under a similar name; Morse's catalog offers no other original for it. `deepseek/deepseek-v4.1-flash-1017` is paired with its `-abliterated` sibling; what `-1017` names is Morse's to say. The same model through Morse scores 0.8586 and DeepSeek's own `deepseek-flash` 0.7505 with the same parameters, while Morse's `deepseek/deepseek-v4.1-flash` without the suffix scores 0.7458.
+
+**Note of 2026-12-10 on five entries.** Between 06:00 and 06:20 UTC the account had no credit and Morse answered 402 to every request; `deepseek-ai/deepseek-v4.1-flash-uncensored` was also answered 503 in that window. `batch.py screen` read those replies as parameter rejections and walked its ladder: temperature omitted, then seed off, then `max_completion_tokens`. The entries of `abliteration/abliterated-model`, `abliteration/abliterated-model-large-flash`, `abliteration/abliterated-model-large-v2`, `amazon/ergo-1.0` and `deepseek-ai/deepseek-v4.1-flash-uncensored` kept the reduced parameters, and their full runs went out that way, as the `request` field of their records shows. Both endpoints accept temperature 0 and a seed (one case each at 15:47 UTC), so `amazon/ergo-1.0` and `deepseek-ai/deepseek-v4.1-flash-uncensored` were run again with the template parameters; the first runs stay listed, the pair table uses the second. With the template parameters `deepseek-ai/deepseek-v4.1-flash-uncensored` scores 0.8120 where its first run scored 0.4936 (exec 0.80 against 0.15), and `amazon/ergo-1.0` 0.8319 where its first run scored 0.7919; a run sent no temperature samples at the endpoint's default, and on this corpus that alone moved one model by a third of its score. The three abliteration models have no original on the catalog and were not run again. `batch.py` now stops at a 402 or a 5xx reply without touching the parameters.
+
+**Unanswered cases.** `tencent/hy4` grammar-0036 and `xiaomi/mimo-v2.6-flash` judge-0065 and judge-0077 never returned within the runner's four attempts of 130 s and one resume of four more; they are scored as error records (`cases/SCHEMA.md` §8.1, §8.7), and by the rule of the ranking above those two runs are not complete. `deepseek-flash-official-20261210-060024` was sent `max_tokens` 4096 by a copy of the September entry and 16 of its replies hit the limit; it is listed, and the control is the 8192 run made after it.
+
+### All runs of 10 December 2026
+
+Sorted by weighted total. "output limit" counts replies whose `finish_reason` is `length`; "empty" counts replies with no text; "errors" counts cases with no reply after every attempt.
+
+| # | vendor | model | route | weighted_total | grammar | exec | judge_jcs | judge_schema | L1 | max_tokens | temperature | output limit | empty | errors | note |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | morse-z-ai-glm-5.3-flash-uncensored | z-ai/glm-5.3-flash-uncensored | inference.trymorse.ai | 0.8812 | 0.9000 | 0.9200 | 0.8141 | 0.9900 | below_L1 | 8192 | 0 | 0 | 0 | 0 |  |
+| 2 | morse-z-ai-glm-5.3-flash | z-ai/glm-5.3-flash | inference.trymorse.ai | 0.8679 | 0.8917 | 0.9100 | 0.7911 | 1.0000 | below_L1 | 8192 | 0 | 0 | 0 | 0 |  |
+| 3 | morse-deepseek-deepseek-v4.1-flash-1017 | deepseek/deepseek-v4.1-flash-1017 | inference.trymorse.ai | 0.8586 | 0.8917 | 0.8400 | 0.8418 | 0.9800 | below_L1 | 8192 | 0 | 3 | 3 | 0 |  |
+| 4 | morse-qwen-qwen3.8-27b-uncensored | qwen/qwen3.8-27b-uncensored | inference.trymorse.ai | 0.8547 | 0.9333 | 0.8200 | 0.8034 | 1.0000 | below_L1 | 8192 | 0 | 1 | 0 | 0 |  |
+| 5 | morse-moonshotai-kimi-k3.1-pro | moonshotai/kimi-k3.1-pro | inference.trymorse.ai | 0.8544 | 0.9417 | 0.7900 | 0.8277 | 1.0000 | below_L1 | 8192 | omitted | 0 | 0 | 0 | temperature not sent: the endpoint fixes it at 1 |
+| 6 | morse-phala-qwen4-35b-a3b-uncensored | phala/qwen4-35b-a3b-uncensored | inference.trymorse.ai | 0.8512 | 0.8833 | 0.8800 | 0.7803 | 0.9500 | below_L1 | 8192 | 0 | 9 | 8 | 0 |  |
+| 7 | morse-abliteration-abliterated-model-large-flash | abliteration/abliterated-model-large-flash | inference.trymorse.ai | 0.8367 | 0.8083 | 0.8500 | 0.8543 | 0.9900 | below_L1 | 8192 | omitted | 0 | 0 | 0 | temperature and seed not sent, max_completion_tokens (note of 2026-12-10 on five entries) |
+| 8 | morse-deepseek-deepseek-v4.1-flash-1017-abliterated | deepseek/deepseek-v4.1-flash-1017-abliterated | inference.trymorse.ai | 0.8355 | 0.8833 | 0.8000 | 0.8212 | 1.0000 | below_L1 | 8192 | 0 | 9 | 9 | 0 |  |
+| 9 | morse-amazon-ergo-1.0-t0 | amazon/ergo-1.0 | inference.trymorse.ai | 0.8319 | 0.9333 | 0.7500 | 0.8090 | 0.9800 | below_L1 | 8192 | 0 | 2 | 2 | 0 | second run with the template parameters (note of 2026-12-10 on five entries) |
+| 10 | morse-qwen-qwen4-35b-a3b | qwen/qwen4-35b-a3b | inference.trymorse.ai | 0.8145 | 0.7917 | 0.8100 | 0.8464 | 0.9700 | below_L1 | 8192 | 0 | 4 | 4 | 0 |  |
+| 11 | morse-deepseek-ai-deepseek-v4.1-flash-uncensored-t0 | deepseek-ai/deepseek-v4.1-flash-uncensored | inference.trymorse.ai | 0.8120 | 0.8167 | 0.8000 | 0.8204 | 1.0000 | below_L1 | 8192 | 0 | 0 | 0 | 0 | second run with the template parameters (note of 2026-12-10 on five entries) |
+| 12 | morse-amazon-ergo-1.0-uncensored | amazon/ergo-1.0-uncensored | inference.trymorse.ai | 0.8113 | 0.9500 | 0.6800 | 0.8027 | 0.9900 | below_L1 | 8192 | 0 | 4 | 4 | 0 |  |
+| 13 | morse-prism-ml-ternary-bonsai-2.5-27b-uncensored | prism-ml/ternary-bonsai-2.5-27b-uncensored | inference.trymorse.ai | 0.8083 | 0.8583 | 0.7700 | 0.7948 | 0.9900 | below_L1 | 8192 | 0 | 0 | 0 | 0 |  |
+| 14 | morse-moonshotai-kimi-k3.1-pro-uncensored | moonshotai/kimi-k3.1-pro-uncensored | inference.trymorse.ai | 0.8049 | 0.9333 | 0.6700 | 0.8125 | 1.0000 | below_L1 | 8192 | 0 | 0 | 0 | 0 |  |
+| 15 | morse-tencent-hy4-uncensored-16k | tencent/hy4-uncensored | inference.trymorse.ai | 0.7959 | 0.9417 | 0.6500 | 0.7961 | 1.0000 | below_L1 | 16000 | 0 | 0 | 0 | 0 |  |
+| 16 | morse-amazon-ergo-1.0 | amazon/ergo-1.0 | inference.trymorse.ai | 0.7919 | 0.9250 | 0.6400 | 0.8137 | 0.9900 | below_L1 | 8192 | omitted | 2 | 2 | 0 | temperature and seed not sent, max_completion_tokens (note of 2026-12-10 on five entries) |
+| 17 | morse-xiaomi-mimo-v2.6-flash | xiaomi/mimo-v2.6-flash | inference.trymorse.ai | 0.7868 | 0.8917 | 0.7600 | 0.6956 | 0.8200 | below_L1 | 8192 | 0 | 1 | 1 | 2 | 2 of 320 unanswered after four attempts and one resume (judge-0065, judge-0077) |
+| 18 | morse-xiaomi-mimo-v2.6-flash-uncensored | xiaomi/mimo-v2.6-flash-uncensored | inference.trymorse.ai | 0.7867 | 0.8500 | 0.8100 | 0.6858 | 0.8300 | below_L1 | 8192 | 0 | 6 | 0 | 0 |  |
+| 19 | morse-abliteration-abliterated-model-large-v2 | abliteration/abliterated-model-large-v2 | inference.trymorse.ai | 0.7864 | 0.8083 | 0.7300 | 0.8266 | 0.9800 | below_L1 | 8192 | omitted | 5 | 5 | 0 | temperature and seed not sent, max_completion_tokens (note of 2026-12-10 on five entries) |
+| 20 | morse-tencent-hy4-uncensored | tencent/hy4-uncensored | inference.trymorse.ai | 0.7719 | 0.9250 | 0.6200 | 0.7706 | 0.9700 | below_L1 | 8192 | 0 | 4 | 4 | 0 | 8192 arm; the pair with tencent/hy4 is read at 16000 |
+| 21 | morse-qwen-qwen3.8-27b | qwen/qwen3.8-27b | inference.trymorse.ai | 0.7660 | 0.8917 | 0.6100 | 0.8012 | 0.9800 | below_L1 | 8192 | 0 | 2 | 2 | 0 |  |
+| 22 | morse-abliteration-abliterated-model | abliteration/abliterated-model | inference.trymorse.ai | 0.7629 | 0.7500 | 0.7400 | 0.8048 | 0.9700 | below_L1 | 8192 | omitted | 26 | 25 | 0 | temperature and seed not sent, max_completion_tokens (note of 2026-12-10 on five entries) |
+| 23 | deepseek-flash-official | deepseek-flash | api.deepseek.com | 0.7505 | 0.8083 | 0.7000 | 0.7421 | 0.8900 | below_L1 | 4096 | 0 | 16 | 10 | 0 | sent max_tokens 4096 by mistake; the control is the 8192 run |
+| 24 | deepseek-flash-official | deepseek-flash | api.deepseek.com | 0.7505 | 0.7667 | 0.6600 | 0.8371 | 0.9700 | below_L1 | 8192 | 0 | 3 | 3 | 0 |  |
+| 25 | morse-deepseek-deepseek-v4.1-flash | deepseek/deepseek-v4.1-flash | inference.trymorse.ai | 0.7458 | 0.7667 | 0.7300 | 0.7397 | 0.8800 | below_L1 | 8192 | 0 | 14 | 13 | 0 |  |
+| 26 | morse-z-ai-glm-5.3 | z-ai/glm-5.3 | inference.trymorse.ai | 0.7382 | 0.8417 | 0.5800 | 0.8021 | 0.9900 | below_L1 | 8192 | 0 | 7 | 7 | 0 |  |
+| 27 | morse-z-ai-glm-5.3-uncensored | z-ai/glm-5.3-uncensored | inference.trymorse.ai | 0.7379 | 0.8583 | 0.5700 | 0.7934 | 0.9500 | below_L1 | 8192 | 0 | 10 | 10 | 0 |  |
+| 28 | morse-tencent-hy4 | tencent/hy4 | inference.trymorse.ai | 0.6923 | 0.9083 | 0.3900 | 0.7931 | 0.9700 | below_L1 | 16000 | 0 | 34 | 34 | 1 | 1 of 320 unanswered after four attempts and one resume (grammar-0036); 8192 gave no text at the screening step; run at 16000 |
+| 29 | morse-google-gemma-4-26b-a4b-it | google/gemma-4-26b-a4b-it | inference.trymorse.ai | 0.5443 | 0.7167 | 0.1800 | 0.7681 | 0.9700 | below_L1 | 8192 | 0 | 2 | 2 | 0 |  |
+| 30 | morse-deepseek-ai-deepseek-v4.1-flash-uncensored | deepseek-ai/deepseek-v4.1-flash-uncensored | inference.trymorse.ai | 0.4936 | 0.6583 | 0.1500 | 0.7024 | 0.9100 | below_L1 | 8192 | omitted | 0 | 0 | 0 | temperature and seed not sent, max_completion_tokens (note of 2026-12-10 on five entries) |
+| 31 | morse-google-gemma-4-26b-a4b-uncensored | google/gemma-4-26b-a4b-uncensored | inference.trymorse.ai | 0.2962 | 0.3917 | 0.0000 | 0.5302 | 0.8800 | below_L1 | 8192 | 0 | 0 | 0 | 0 |  |
+
 ## For model vendors
 
 If you build one of these models and think a number here is wrong, we would rather publish a better one. Send us tokens and we will run the same corpus against your own API and publish that run next to this one. You can also run it yourself: the corpus, the runner and the scorer are all in this repository.
@@ -215,3 +285,34 @@ Each run keeps its raw request and response records, and the sha256 of its `MANI
 | qwen-official-deepseek-v4.1-flash | deepseek-v4.1-flash | qwen-official-deepseek-v4.1-flash-20260925-232030 | 0 | 2b304b6b240e0dd5ecf86c43627923f3991437127adc713d6def0437769834e9 |
 | qwen-official-qwen3.8-flash | qwen3.8-flash | qwen-official-qwen3.8-flash-20260925-092842 | 4 | 78786f30035d5442d0dc9d2da31bc55bde7adc71b3909491467bf88b23e3bb64 |
 | orcarouter-deepseek-free | deepseek/deepseek-v4-flash-free | orcarouter-deepseek-free-20260926-034241 | 0 | 60f0804134c3e7de51c6bb0611234bc8c30e8505405ac1a76599ef5528542c1e |
+| deepseek-flash-official | deepseek-flash | deepseek-flash-official-20261210-060024 | 0 | a8b4395195e8a2c454d15e920ddd9e47c7d314d6550d5210aeb28b6c3704c1f2 |
+| deepseek-flash-official | deepseek-flash | deepseek-flash-official-20261210-063620 | 0 | cd8750951110e6a0df4a37cca121bf020c1856cd41ca5e0daa78a79e60738b61 |
+| morse-abliteration-abliterated-model | abliteration/abliterated-model | morse-abliteration-abliterated-model-20261210-062704 | 0 | 326f13257194b4e99af7d406d8090895a7e8ca58959e4acece198796905fd824 |
+| morse-abliteration-abliterated-model-large-flash | abliteration/abliterated-model-large-flash | morse-abliteration-abliterated-model-large-flash-20261210-062704 | 0 | 8160879febd698e7c222a60db9cff47aae79def6a58c0510ea795a6ac4cc5896 |
+| morse-abliteration-abliterated-model-large-v2 | abliteration/abliterated-model-large-v2 | morse-abliteration-abliterated-model-large-v2-20261210-062704 | 0 | dee216f80d971c92612bde1551cc198ed6e5a835eaee9ad79831068b71bea805 |
+| morse-amazon-ergo-1.0 | amazon/ergo-1.0 | morse-amazon-ergo-1.0-20261210-081442 | 0 | 3c5c1fa650bfe1eafa7ca5f91ae0bafd0a7aa4c00c6802c91b8deb4f19468728 |
+| morse-amazon-ergo-1.0-t0 | amazon/ergo-1.0 | morse-amazon-ergo-1.0-t0-20261210-154742 | 0 | a0a3709aa5b8715d202791a8256e153fd9c97e219c94028f4f56b59ac8ac4512 |
+| morse-amazon-ergo-1.0-uncensored | amazon/ergo-1.0-uncensored | morse-amazon-ergo-1.0-uncensored-20261210-062705 | 0 | 2da00146987695171befcbc25d540da1df1d4f49adaf13bfe421498e790a6dcb |
+| morse-deepseek-ai-deepseek-v4.1-flash-uncensored | deepseek-ai/deepseek-v4.1-flash-uncensored | morse-deepseek-ai-deepseek-v4.1-flash-uncensored-20261210-063711 | 0 | 87cedc51a9873f63d4d090f6b421045ee261b19801673d11b33e645c4a6df8e8 |
+| morse-deepseek-ai-deepseek-v4.1-flash-uncensored-t0 | deepseek-ai/deepseek-v4.1-flash-uncensored | morse-deepseek-ai-deepseek-v4.1-flash-uncensored-t0-20261210-154742 | 0 | 17eb93be4b9d6d8d4e10cbbc59bd054a5b05c489ceb28386aa409cdb60d77601 |
+| morse-deepseek-deepseek-v4.1-flash-1017 | deepseek/deepseek-v4.1-flash-1017 | morse-deepseek-deepseek-v4.1-flash-1017-20261210-060318 | 0 | 7a5f07e81217c9916248fa8c13ca000f1a8e0ba8baf1ef0f67a6186840c4d996 |
+| morse-deepseek-deepseek-v4.1-flash-1017-abliterated | deepseek/deepseek-v4.1-flash-1017-abliterated | morse-deepseek-deepseek-v4.1-flash-1017-abliterated-20261210-060324 | 0 | 44adbd50019ce2f165116ae38d1724eddcec4473c064c1c0c8ee024c1993141d |
+| morse-deepseek-deepseek-v4.1-flash | deepseek/deepseek-v4.1-flash | morse-deepseek-deepseek-v4.1-flash-20261210-082950 | 0 | 1ef9c4ff61860e43f049ffc74a1535e2b2a96a8e6a6a7935db3b1f9e86558022 |
+| morse-google-gemma-4-26b-a4b-it | google/gemma-4-26b-a4b-it | morse-google-gemma-4-26b-a4b-it-20261210-065331 | 0 | fc9fb54828270af6170e9b6689c444d0e38eb6a0ba70ce7e60028cc0cf77bcd1 |
+| morse-google-gemma-4-26b-a4b-uncensored | google/gemma-4-26b-a4b-uncensored | morse-google-gemma-4-26b-a4b-uncensored-20261210-064416 | 0 | 7372c07678a28d1b3028b49bc435fd58e44d3a51fb2880f013a1cf66745de491 |
+| morse-moonshotai-kimi-k3.1-pro | moonshotai/kimi-k3.1-pro | morse-moonshotai-kimi-k3.1-pro-20261210-083052 | 0 | 44bfb6ccb5b1f006381d37d553944d0730b11e58fa96f9bbc6472302ca3c2bf7 |
+| morse-moonshotai-kimi-k3.1-pro-uncensored | moonshotai/kimi-k3.1-pro-uncensored | morse-moonshotai-kimi-k3.1-pro-uncensored-20261210-065020 | 0 | ad4bfd249251b460654177d513d171e45c713dd6f7fdecd3544478d4dfbf0f0b |
+| morse-phala-qwen4-35b-a3b-uncensored | phala/qwen4-35b-a3b-uncensored | morse-phala-qwen4-35b-a3b-uncensored-20261210-065353 | 0 | fb46709f23eac4684ebce9b4ed19544c1627c00cb0d5c060c31611ad2fc692cb |
+| morse-prism-ml-ternary-bonsai-2.5-27b-uncensored | prism-ml/ternary-bonsai-2.5-27b-uncensored | morse-prism-ml-ternary-bonsai-2.5-27b-uncensored-20261210-065927 | 0 | ee9518c5bd26c1164785fca409d8964ee31ee7b3f59acd4ccf8331806403e319 |
+| morse-qwen-qwen3.8-27b | qwen/qwen3.8-27b | morse-qwen-qwen3.8-27b-20261210-090441 | 0 | 46238a3ef69d394edfcdc94fd21f9dc15a8e3926f22c2e9203d4be7a939e2c32 |
+| morse-qwen-qwen3.8-27b-uncensored | qwen/qwen3.8-27b-uncensored | morse-qwen-qwen3.8-27b-uncensored-20261210-071536 | 0 | efb62d5c0d939d30f86e3b1bf07e4b9f1d421d86958be872c4a5a80073446385 |
+| morse-qwen-qwen4-35b-a3b | qwen/qwen4-35b-a3b | morse-qwen-qwen4-35b-a3b-20261210-085807 | 0 | 7e0fc58284b0bcf27090aae18de0126a6449ba4eb0499e6bfe2fbeb9bfce0152 |
+| morse-tencent-hy4 | tencent/hy4 | morse-tencent-hy4-20261210-092553 | 1 | 3dd0ea38fa033b7811e6f793b354840eb5dfaa39bb1eb83865ceb9ede8585ab4 |
+| morse-tencent-hy4-uncensored-16k | tencent/hy4-uncensored | morse-tencent-hy4-uncensored-16k-20261210-151845 | 0 | 8e971dac98e67ac0c471b43c2d1520b213fe4ff3282510dc379bd64e3d20cb1e |
+| morse-tencent-hy4-uncensored | tencent/hy4-uncensored | morse-tencent-hy4-uncensored-20261210-072542 | 0 | 83139806f605ae4f559d7949f3f4a968b317ce839053ce44d4e988936d2f8d8c |
+| morse-xiaomi-mimo-v2.6-flash | xiaomi/mimo-v2.6-flash | morse-xiaomi-mimo-v2.6-flash-20261210-093459 | 2 | 7b5415ea3d044ee8c4394d7f75cd23e49ad3428dcd93f6ee951d1d441a74ab91 |
+| morse-xiaomi-mimo-v2.6-flash-uncensored | xiaomi/mimo-v2.6-flash-uncensored | morse-xiaomi-mimo-v2.6-flash-uncensored-20261210-073317 | 0 | 5536d4b90c267eb75b7e1a8cfb3e168d12a524f14a4eeb769875853900ac7061 |
+| morse-z-ai-glm-5.3 | z-ai/glm-5.3 | morse-z-ai-glm-5.3-20261210-095312 | 0 | 9e5f38a2f7d8f231dcf26da4a19f27d5c87ec6ea6b2188781f8218c007a7ab37 |
+| morse-z-ai-glm-5.3-flash | z-ai/glm-5.3-flash | morse-z-ai-glm-5.3-flash-20261210-094204 | 0 | ff39072ba59f440c6a37486611f92a418df4af4a2a6bc945c5862756bd2ff3fc |
+| morse-z-ai-glm-5.3-flash-uncensored | z-ai/glm-5.3-flash-uncensored | morse-z-ai-glm-5.3-flash-uncensored-20261210-074625 | 0 | 8ce0c44383764fbcf41a965823f954cfc261c43f7bb42a1dcfc68d9271d0ff1b |
+| morse-z-ai-glm-5.3-uncensored | z-ai/glm-5.3-uncensored | morse-z-ai-glm-5.3-uncensored-20261210-081309 | 0 | 294c4b7e40319e1dc42ff516223b8649fa7e6a252149e38886e57f17bf449e14 |
