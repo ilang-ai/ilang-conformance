@@ -10,6 +10,8 @@ Tracks: grammar (120 cases), exec (100), judge (100). Standard library only.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22864929.svg)](https://doi.org/10.5281/zenodo.22864929)
 
+**Dataset:** the corpus is on Hugging Face as [i-Lang/ilang-conformance](https://huggingface.co/datasets/i-Lang/ilang-conformance), one config per track for `datasets.load_dataset`. `hf/build_dataset.py` builds the files and a workflow syncs them on every push to `main`.
+
 **Citation:** [CITATION.cff](CITATION.cff); Zenodo archives each release. Concept DOI [10.5281/zenodo.22864929](https://doi.org/10.5281/zenodo.22864929) (all versions); 1.0.0 is [10.5281/zenodo.22864930](https://doi.org/10.5281/zenodo.22864930).
 
 ## Results

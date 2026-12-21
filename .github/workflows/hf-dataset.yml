@@ -1,0 +1,38 @@
+name: Dataset to Hugging Face
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "cases/**"
+      - "hf/**"
+      - "vendor/PIN"
+      - "LICENSE"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the JSONL files
+        run: python3 hf/build_dataset.py hf/out
+
+      - name: Push to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          cd /tmp
+          git clone https://i-Lang:${HF_TOKEN}@huggingface.co/datasets/i-Lang/ilang-conformance hf-repo
+          cd /tmp/hf-repo
+          mkdir -p data
+          cp $GITHUB_WORKSPACE/hf/out/*.jsonl data/
+          cp $GITHUB_WORKSPACE/hf/README.md README.md
+          cp $GITHUB_WORKSPACE/LICENSE LICENSE
+          git config user.name "ilang-ai"
+          git config user.email "ilang-ai@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Sync from GitHub ${GITHUB_SHA::7}"
+          git push origin main
